@@ -1,4 +1,6 @@
 import sys
+import date as date
+import clock as clock
 from PySide6.QtCore import Qt, QTimer, QTime
 
 from PySide6.QtWidgets import (
@@ -39,10 +41,10 @@ class FloatingWindow(QWidget):
             Qt.WidgetAttribute.WA_TranslucentBackground
         )
 
-        self.setMinimumWidth(280)
-
+        self.setMinimumWidth(300)
         self.build_ui()
-        self.start_clock()
+        
+        self.Clock.start_clock()
 
     def build_ui(self):
 
@@ -64,23 +66,28 @@ class FloatingWindow(QWidget):
         close_button.setFixedSize(28, 28)
         close_button.clicked.connect(self.close)
 
+
         header_layout.addWidget(title)
         header_layout.addStretch()
         header_layout.addWidget(close_button)
 
         layout.addWidget(header)
 
-        # Clock
-        self.clock = QLabel()
-        self.clock.setObjectName("clock")
-        self.clock.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        layout.addWidget(self.clock)
-
         # Root layout
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(self.panel)
+
+        #Clock
+        self.Clock = clock.clock()
+        layout.addWidget(self.Clock)
+
+        #resize button
+        resize_button = QPushButton("O")
+        resize_button.setFixedSize(28, 28)
+        resize_button.clicked.connect(self.Resize)
+        
+        header_layout.addWidget(resize_button)
 
         # Styling
         self.setStyleSheet("""
@@ -101,15 +108,15 @@ class FloatingWindow(QWidget):
             }
 
             QLabel#clock {
-                font-size: 32px;
+                font-size: 20px;
                 font-weight: bold;
-                padding: 18px;
+                padding: -5px;
             }
-
+            
             QPushButton {
                 background: transparent;
                 border: none;
-                font-size: 20px;
+                font-size: 15px;
                 border-radius: 6px;
             }
 
@@ -118,17 +125,8 @@ class FloatingWindow(QWidget):
             }
         """)
 
-    def start_clock(self):
-
-        timer = QTimer(self)
-        timer.timeout.connect(self.update_clock)
-        timer.start(1000)
-
-        self.update_clock()
-
-    def update_clock(self):
-        self.clock.setText(QTime.currentTime().toString("hh:mm:ss AP"))
-
+    def Resize(self):
+        self.resize(560, 720)
 
 if __name__ == "__main__":
 
