@@ -47,7 +47,6 @@ class FloatingWindow(QWidget):
         self.Clock.start_clock()
 
     def build_ui(self):
-
         # Main panel
         self.panel = QFrame()
         self.panel.setObjectName("panel")
@@ -59,18 +58,13 @@ class FloatingWindow(QWidget):
         header = DragHeader()
         header_layout = QHBoxLayout(header)
 
-        title = QLabel("MINI HUD")
-        title.setObjectName("heading")
-
         close_button = QPushButton("×")
         close_button.setFixedSize(28, 28)
         close_button.clicked.connect(self.close)
 
-
-        header_layout.addWidget(title)
         header_layout.addStretch()
         header_layout.addWidget(close_button)
-
+        header_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         layout.addWidget(header)
 
         # Root layout
@@ -81,12 +75,12 @@ class FloatingWindow(QWidget):
         #Clock
         self.Clock = clock.clock()
         layout.addWidget(self.Clock)
-
+        
         #resize button
+        self.resized = False
         resize_button = QPushButton("O")
         resize_button.setFixedSize(28, 28)
         resize_button.clicked.connect(self.Resize)
-        
         header_layout.addWidget(resize_button)
 
         # Styling
@@ -100,11 +94,6 @@ class FloatingWindow(QWidget):
                 background-color: rgba(10, 29, 40, 235);
                 border: 1px solid rgba(255, 255, 255, 35);
                 border-radius: 16px;
-            }
-
-            QLabel#heading {
-                font-size: 13px;
-                font-weight: bold;
             }
 
             QLabel#clock {
@@ -126,13 +115,30 @@ class FloatingWindow(QWidget):
         """)
 
     def Resize(self):
-        self.resize(560, 720)
+        if self.resized == False:
+            self.resized = True
+            self.resize(560, 720)
+            #hiding the objects --> main menu
+            self.Clock.hide()
+            #showing the object --> resized menu
+        elif self.resized == True:
+            self.resized = False
+            self.resize(280,100)
+            #hiding the resized menu
+
+            #show the main menu
+            self.Clock.show()
+
+
+# TO BE REMOVED
+import widget_manager
+import sys
 
 if __name__ == "__main__":
 
-    app = QApplication(sys.argv)
+    app = widget_manager.QApplication(sys.argv)
 
-    window = FloatingWindow()
+    window = widget_manager.FloatingWindow()
     window.show()
     window.raise_()
     
