@@ -2,6 +2,8 @@ import sys
 import date as date
 import clock as clock
 from PySide6.QtCore import Qt, QTimer, QTime
+from pynput.keyboard import Key, Controller
+import subprocess
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -57,13 +59,8 @@ class FloatingWindow(QWidget):
         # Header
         header = DragHeader()
         header_layout = QHBoxLayout(header)
-
-        close_button = QPushButton("×")
-        close_button.setFixedSize(28, 28)
-        close_button.clicked.connect(self.close)
-
+    
         header_layout.addStretch()
-        header_layout.addWidget(close_button)
         header_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         layout.addWidget(header)
 
@@ -76,6 +73,34 @@ class FloatingWindow(QWidget):
         self.Clock = clock.clock()
         layout.addWidget(self.Clock)
         
+        #for the media players
+        self.keyboard = Controller()
+        
+        #last song button
+        self.last_track_button = QPushButton("⏮")
+        self.last_track_button.setFixedSize(28, 28)
+        self.last_track_button.clicked.connect(self.last_Track)
+        header_layout.addWidget(self.last_track_button)
+
+        #media player button
+        self.media_button = QPushButton("▶⏸")
+        self.media_button.setFixedSize(28, 28)
+        self.media_button.clicked.connect(self.Media_play)
+        header_layout.addWidget(self.media_button)
+
+        #last song button
+        self.next_track_button = QPushButton("⏭")
+        self.next_track_button.setFixedSize(28, 28)
+        self.next_track_button.clicked.connect(self.next_Track)
+        header_layout.addWidget(self.next_track_button)
+
+
+        #close button
+        close_button = QPushButton("×")
+        close_button.setFixedSize(28, 28)
+        close_button.clicked.connect(self.close)
+        header_layout.addWidget(close_button)
+
         #resize button
         self.resized = False
         resize_button = QPushButton("O")
@@ -129,6 +154,14 @@ class FloatingWindow(QWidget):
             #show the main menu
             self.Clock.show()
 
+    def Media_play(self):
+        self.keyboard.tap(Key.media_play_pause)
+
+    def last_Track(self):
+        self.keyboard.tap(Key.media_previous)
+    
+    def next_Track(self):
+        self.keyboard.tap(Key.media_next)
 
 # TO BE REMOVED
 import widget_manager
